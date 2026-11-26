@@ -1,0 +1,21 @@
+# virtual environment
+DPO_env
+
+# python cache
+__pycache__/
+*.pyc
+
+# notebooks
+.ipynb_checkpoints/
+
+# mac
+.DS_Store
+
+# model checkpoints (large)
+checkpoints/
+
+# original FinQA repo (clone it again on the HPC)
+FinQA/
+
+# not part of this project
+ignore-yield-curve-text-analysis
