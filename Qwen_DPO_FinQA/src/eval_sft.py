@@ -38,7 +38,7 @@ if __name__ == "__main__":
     results = []
     for example in tqdm(data):
         prompt = build_prompt(example)
-        output = generate(model, tokenizer, prompt)
+        output = generate(model, tokenizer, prompt)[0]
         pred_program, pred_answer = parse_output(output)
 
         results.append({

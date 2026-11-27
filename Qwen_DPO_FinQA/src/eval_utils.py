@@ -18,14 +18,15 @@ else:
     device = torch.device("cpu")
 
 
-# Generate a response for one prompt
+# Generate a greedy response for one prompt
 # Greedy by default (do_sample=False); top-p settings are used later for DPO samples
-def generate(model, tokenizer, prompt, max_new_tokens=100, do_sample=False, top_p=1.0, temperature=1.0):
+def generate(model, tokenizer, prompt, max_new_tokens=100, do_sample=False, top_p=1.0, temperature=1.0, num_samples=1):
     inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False).to(device)
 
     settings = {
         "max_new_tokens": max_new_tokens,
         "do_sample": do_sample,
+        "num_return_sequences": num_samples,
         "eos_token_id": tokenizer.eos_token_id,
         "pad_token_id": tokenizer.pad_token_id,
     }
@@ -36,10 +37,18 @@ def generate(model, tokenizer, prompt, max_new_tokens=100, do_sample=False, top_
     with torch.no_grad():
         output_ids = model.generate(**inputs, **settings)
 
-    # keep only the newly generated tokens (drop the prompt part)
+    # keep only the newly generated tokens of each output (drop the prompt part)
     prompt_length = inputs["input_ids"].shape[1]
-    new_ids = output_ids[0][prompt_length:]
-    return tokenizer.decode(new_ids, skip_special_tokens=True)
+    outputs = []
+    for sequence in output_ids:
+        new_ids = sequence[prompt_length:]
+        outputs.append(tokenizer.decode(new_ids, skip_special_tokens=True))
+    return outputs
+
+
+
+
+
 
 
 # Pull the program and the answer out of the generated text
@@ -274,7 +283,7 @@ if __name__ == "__main__":
 
     # 3. Generate
     prompt = build_prompt(example)
-    output = generate(model, tokenizer, prompt)
+    output = generate(model, tokenizer, prompt)[0]
 
     # 4. Show gold vs generated
     print("\n========== QUESTION ==========")
