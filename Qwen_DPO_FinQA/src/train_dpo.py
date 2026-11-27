@@ -7,6 +7,8 @@ Two copies of the SFT model are loaded:
   reference = a frozen copy, so we can measure how far the policy has moved from where it started
 """
 
+import json
+from pathlib import Path
 import random
 import argparse
 import torch
