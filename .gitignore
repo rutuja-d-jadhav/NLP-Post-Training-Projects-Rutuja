@@ -11,8 +11,8 @@ __pycache__/
 # mac
 .DS_Store
 
-# model checkpoints (large)
-checkpoints/
+# saved models (large)
+saved_models/
 
 # original FinQA repo (clone it again on the HPC)
 FinQA/

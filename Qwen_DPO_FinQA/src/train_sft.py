@@ -123,7 +123,7 @@ if __name__ == "__main__":
     parser.add_argument("--num_epochs", type=int, default=2)
     parser.add_argument("--batch_size", type=int, default=4)
     parser.add_argument("--max_train_batches", type=int, default=None)   # e.g. 10 for a quick test
-    parser.add_argument("--save_dir", type=str, default="../checkpoints/sft")
+    parser.add_argument("--save_dir", type=str, default="../saved_models/sft")
     args = parser.parse_args()
 
     print(f"Device: {device}, bf16: {use_bf16}")
