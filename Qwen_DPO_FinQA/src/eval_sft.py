@@ -7,7 +7,7 @@ from tqdm.auto import tqdm
 from datasets import load_from_disk
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from prompt_response_token_analyser import DATA_DIR, build_prompt
+from prompt_response_token_analyser import DATA_DIR, build_prompt, build_instruct_prompt
 from eval_utils import device, generate, parse_output, answer_correct, program_correct, execution_correct
 
 if __name__ == "__main__":
@@ -16,6 +16,8 @@ if __name__ == "__main__":
     parser.add_argument("--split", type=str, default="val-clean")
     parser.add_argument("--num_examples", type=int, default=None)   # e.g. 5 for a quick test
     parser.add_argument("--output_file", type=str, default="../results/sft_val_predictions.jsonl")
+    parser.add_argument("--prompt_style", type=str, default="plain",
+                        choices=["plain", "instruct"])   # instruct = zero-shot baseline for the untuned model
     args = parser.parse_args()
 
     print(f"Device: {device}")
@@ -37,7 +39,13 @@ if __name__ == "__main__":
     # 3. Generate, parse and score each example
     results = []
     for example in tqdm(data):
-        prompt = build_prompt(example)
+
+        if args.prompt_style == "instruct":
+            prompt = build_instruct_prompt(example, tokenizer)
+        else:
+            prompt = build_prompt(example)
+
+
         output = generate(model, tokenizer, prompt)[0]
         pred_program, pred_answer = parse_output(output)
 
@@ -66,6 +74,8 @@ if __name__ == "__main__":
     answer_only = sum(r["answer_correct"] and not r["program_correct"] for r in results)
     program_only = sum(r["program_correct"] and not r["answer_correct"] for r in results)
     neither = sum(not r["answer_correct"] and not r["program_correct"] for r in results)
+
+    print(f"Prompt style: {args.prompt_style}")
 
     print(f"\nAnswer accuracy:    {answer_acc:.4f}")
     print(f"Program accuracy:   {program_acc:.4f}")

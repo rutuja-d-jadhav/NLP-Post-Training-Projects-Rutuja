@@ -46,6 +46,40 @@ def build_prompt(example):
     return prompt
 
 
+#prompt builder for base Qwen , not pre-tuned
+
+INSTRUCTION = (
+    "You are given a financial report and a question. Answer by writing a program "
+    "that computes the answer, using only these operations: add, subtract, multiply, "
+    "divide, exp, greater, table_sum, table_average, table_max, table_min. "
+    "Each operation takes two arguments. Use numbers from the report, constants such "
+    "as const_100, or #0, #1 to refer to the result of an earlier step. Table "
+    "operations take a row name and none, e.g. table_sum(revenue, none). "
+    "Separate steps with \", \".\n"
+    "Reply in exactly two lines, and nothing else:\n"
+    "program: <your program>\n"
+    "answer: <the final numeric result only, with no working or units>\n\n"
+)
+
+
+# Zero-shot prompt for the untuned model: instruction + the usual prompt,
+# wrapped in Qwen's chat template (thinking switched off)
+def build_instruct_prompt(example, tokenizer):
+    content = INSTRUCTION + build_prompt(example)
+    messages = [{"role": "user", "content": content}]
+    return tokenizer.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
+
+
+
+
+
+
+
 # Response = program + answer, ending with the end-of-sequence token so the model learns to stop
 def build_response(example):
     response = (
