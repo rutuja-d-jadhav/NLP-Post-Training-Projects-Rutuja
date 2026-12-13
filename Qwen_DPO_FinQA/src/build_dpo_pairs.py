@@ -13,6 +13,7 @@ Triples longer than MAX_LEN tokens are skipped, the same rule as in SFT.
 import json
 import argparse
 from pathlib import Path
+import random
 
 from datasets import load_from_disk
 from eval_utils import answer_correct
@@ -32,6 +33,8 @@ if __name__ == "__main__":
     parser.add_argument("--output_file", type=str, default="../results/dpo_pairs.jsonl")
     parser.add_argument("--max_len", type=int, default=MAX_LEN)
     parser.add_argument("--chosen", type=str, default="gold", choices=["gold", "onpolicy"])
+    parser.add_argument("--max_pairs", type=int, default=None)   # keep at most this many (random, fixed seed)
+    parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
     # 1. Look up each training example by its id
@@ -91,6 +94,13 @@ if __name__ == "__main__":
     print(f"Skipped, no right sample:    {no_right}")      # new
     print(f"Skipped, longer than {args.max_len}:   {too_long}")
     print(f"Triples written:             {len(triples)}")
+
+
+    # Optional: keep a random subset, so two pair sets can have the same size
+    if args.max_pairs is not None and len(triples) > args.max_pairs:
+        keep = sorted(random.Random(args.seed).sample(range(len(triples)), args.max_pairs))
+        triples = [triples[i] for i in keep]
+        print(f"Subsampled to {len(triples)} triples (seed {args.seed})")
 
     # 4. Save
     output_path = Path(args.output_file)

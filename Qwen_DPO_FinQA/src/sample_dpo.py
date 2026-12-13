@@ -56,8 +56,17 @@ if __name__ == "__main__":
     print(f"Sampling {args.num_samples} answers for each of {len(data)} questions from {args.split}")
 
     # 3. Sample, parse and score by execution
+
+    # 3. Sample, parse and score by execution (each question is written as soon as it is done)
+    output_path = Path(args.output_file)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    out_f = open(output_path, "w")
+
     records = []
+
     for example in tqdm(data):
+
+   
         prompt = build_prompt(example)
         outputs = generate(model, tokenizer, prompt, do_sample=True, top_p=args.top_p,
                            temperature=args.temperature, num_samples=args.num_samples)
@@ -79,6 +88,8 @@ if __name__ == "__main__":
             "gold_answer": example["exe_ans"],
             "samples": samples,
         })
+        out_f.write(json.dumps(records[-1]) + "\n")
+        out_f.flush()
 
     # 4. Pilot counts: how many wrong samples (= future rejected answers) did we get?
     num_questions = len(records)
@@ -97,9 +108,8 @@ if __name__ == "__main__":
     print(f"Questions with all samples wrong:       {all_wrong}")
 
     # 5. Save all samples, one question per line
-    output_path = Path(args.output_file)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(output_path, "w") as f:
-        for r in records:
-            f.write(json.dumps(r) + "\n")
+
+    # 5. All samples were saved during the loop
+    out_f.close()
     print(f"\nSaved samples to {output_path}")
+   

@@ -121,15 +121,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--learning_rate", type=float, default=1e-5)
     parser.add_argument("--num_epochs", type=int, default=2)
-    parser.add_argument("--batch_size", type=int, default=4)
+    parser.add_argument("--batch_size", type=int, default=2)
     parser.add_argument("--max_train_batches", type=int, default=None)   # e.g. 10 for a quick test
     parser.add_argument("--save_dir", type=str, default="../saved_models/sft")
+    parser.add_argument("--train_split", type=str, default="train-clean")   # e.g. train-A for experiment 2
     args = parser.parse_args()
 
     print(f"Device: {device}, bf16: {use_bf16}")
 
     # Data
-    train_loader = get_dataloader("train-clean", batch_size=args.batch_size, shuffle=True)
+    train_loader = get_dataloader(args.train_split, batch_size=args.batch_size, shuffle=True)
+    print(f"Training on: {args.train_split} ({len(train_loader)} batches per epoch)")
     val_loader = get_dataloader("val-clean", batch_size=args.batch_size, shuffle=False)
 
     # Model (full fine-tuning, all weights trained)
